@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.1.0 - 2026-12-11
+
+### Fixed
+
+**OHOS 更新后版本显示不刷新**
+
+- 「更新即快进到分支最新提交」此前只执行 `git pull`：checkout 的 HEAD 确实前进了，但 Flutter 的版本 stamp（`bin/cache/flutter.version.json`）与 Dart SDK 缓存要运行一次 flutter 命令才会重写，导致 UI 与 `flutter --version` 仍显示更新前的版本（例如 `3.44.9+ohos1.0.0-beta` 更新到包含 `3.44.9+ohos-1.0.0` 的分支 HEAD 后仍显示 beta）。现在 pull 成功后会自动运行一次 `flutter --version` 触发重新 stamp，队列结束时 UI 即显示新版本。
+- 已通过本机实测验证：`oh-3.44.9-release` 更新后 stamp 与 git HEAD 一致，两个页面均显示 `3.44.9+ohos-1.0.0`，「待更新」计数归零。
+
+**沙盒终端默认 SDK 与项目选择不一致**
+
+- 沙盒终端此前默认取已安装列表的第一项（通常是 stable）；现在优先跟随项目钉定的版本，钉定版本被删除时才回退到列表第一项，保证终端里跑的 SDK 与项目卡上选择的版本一致。
+
+### Added
+
+**已安装页显示 OHOS 待更新状态**
+
+- 「已安装」页的 OHOS 版本行现在会对照远端分支 HEAD 显示琥珀色「待更新」提示（与 OHOS 页共用 `OhosUpdateHint` 组件、复用同一份远端分支数据，远端列表有磁盘缓存兜底，离线时提示自然隐藏）；更新按钮保持常驻，与 stable 渠道的升级按钮行为一致。
+
 ## 2.0.0 - 2026-10-21
 
 ### Changed
