@@ -10,6 +10,7 @@ import '../../../components/molecules/sdk_version_meta.dart';
 import '../../../modules/common/dto/release.dto.dart';
 import '../../common/utils/open_link.dart';
 import '../../ohos/components/ohos_badge.dart';
+import '../../ohos/components/ohos_update_hint.dart';
 import '../../ohos/ohos.service.dart';
 import '../../selected_detail/selected_detail.provider.dart';
 import '../dialogs/fvm_delete_dialog.dart';
@@ -28,6 +29,7 @@ class FvmReleaseListItem extends ConsumerWidget {
   const FvmReleaseListItem(
     this.release, {
     this.isUnused = false,
+    this.ohosUpdateAvailable,
     super.key,
   });
 
@@ -36,6 +38,10 @@ class FvmReleaseListItem extends ConsumerWidget {
 
   /// 是否未被任何项目使用（由页面级 provider 计算后传入）
   final bool isUnused;
+
+  /// 远端 HEAD 是否领先本地安装（由页面级 provider 对照 OHOS 分支状态传入）。
+  /// 仅 OHOS 安装可能为 true；非 OHOS 或远端数据未就绪时为 null，不显示提示。
+  final bool? ohosUpdateAvailable;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -110,11 +116,14 @@ class FvmReleaseListItem extends ConsumerWidget {
           ),
         ],
       ),
-      // 次行：渠道 · Flutter 版本 · Dart 版本
+      // 次行：渠道 · Flutter 版本 · Dart 版本（+ 待更新提示）
       subtitle: SdkVersionMeta(
         flutterVersion: release.sdkFlutterVersion ?? release.name,
         dartVersion: release.sdkDartVersion,
         leading: [if (channelLabel != null) channelLabel],
+        extra: [
+          if (ohosUpdateAvailable == true) const OhosUpdateHint(),
+        ],
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,

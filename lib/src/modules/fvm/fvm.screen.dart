@@ -8,6 +8,7 @@ import 'package:sidekick/src/design/tokens.dart';
 import 'package:sidekick/src/modules/common/utils/helpers.dart';
 
 import '../../components/mdi_icons.dart';
+import '../ohos/ohos.provider.dart';
 import '../releases/releases.provider.dart';
 import 'components/fvm_cache_size.dart';
 import 'components/fvm_empty_releases.dart';
@@ -31,6 +32,18 @@ class FVMScreen extends ConsumerWidget {
     final unusedVersions = ref.watch(unusedVersionProvider);
     final unusedNames = unusedVersions.map((version) => version.name).toSet();
     final processing = ref.watch(fvmQueueProvider).activeItem != null;
+
+    // OHOS 安装的待更新状态：安装名（裸分支名与 fork 全名都登记）→
+    // 远端 HEAD 是否领先。远端列表请求中或失败时映射为空，行内提示
+    // 自然不显示，属于渐进增强。
+    final ohosUpdateByName = <String, bool>{};
+    for (final item in ref.watch(ohosBranchesProvider).value ?? const []) {
+      final cache = item.cache;
+      if (cache != null) {
+        ohosUpdateByName[cache.name] = item.updateAvailable;
+        ohosUpdateByName[cache.nameWithAlias] = item.updateAvailable;
+      }
+    }
 
     if (cachedVersions.fetching) {
       return const Center(child: CircularProgressIndicator());
@@ -144,6 +157,8 @@ class FVMScreen extends ConsumerWidget {
                   FvmReleaseListItem(
                     cachedVersions.all[i],
                     isUnused: unusedNames.contains(cachedVersions.all[i].name),
+                    ohosUpdateAvailable:
+                        ohosUpdateByName[cachedVersions.all[i].name],
                   ),
                 ],
               ],

@@ -16,6 +16,7 @@ import '../../fvm/fvm_queue.provider.dart';
 import '../../selected_detail/selected_detail.provider.dart';
 import '../ohos.dto.dart';
 import '../ohos.service.dart';
+import 'ohos_update_hint.dart';
 
 /// OHOS 分支列表行：安装、更新与后续管理。
 ///
@@ -130,11 +131,7 @@ class OhosBranchListItem extends ConsumerWidget {
               ),
             ],
             extra: [
-              if (item.updateAvailable)
-                Text(
-                  context.i18n('modules:ohos.updateAvailable'),
-                  style: theme.textTheme.labelSmall?.copyWith(color: c.warn),
-                ),
+              if (item.updateAvailable) const OhosUpdateHint(),
             ],
           ),
           trailing: Row(
