@@ -229,6 +229,17 @@ class FvmQueueState extends StateNotifier<FvmQueue> {
           // segment after the fork alias.
           final branch = item.version.name.split('/').last;
           await pullOhosBranch(directory: cache.directory, branch: branch);
+          // git pull 只更新 git checkout；版本 stamp（version 文件与
+          // bin/cache/flutter.version.json）和 Dart SDK 缓存要运行一次
+          // flutter 命令才会刷新，否则 UI 与 flutter --version 仍显示
+          // 更新前的版本（SetupFlutterWorkflow 对已 setup 的版本会跳过，
+          // 不能用它刷新）。
+          await fvmContext.get<FlutterService>().run(
+                'flutter',
+                ['--version'],
+                cache,
+                throwOnError: true,
+              );
           notify(
             i18next.t(
               'modules:ohos.ohosUpdated',
