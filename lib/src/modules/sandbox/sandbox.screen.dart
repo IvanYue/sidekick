@@ -44,11 +44,11 @@ class SandboxScreen extends HookConsumerWidget {
     final sandboxScrollController = ScrollController();
 
     useEffect(() {
-      if (selectedRelease.value == null && releases.all.isNotEmpty) {
-        selectedRelease.value = releases.all[0];
-      }
+      // 默认跟随项目钉定的版本，而不是已安装列表里的第一项（通常是 stable），
+      // 否则终端里跑的就是全局版本，和项目卡上选择的 SDK 对不上
+      selectedRelease.value ??= _defaultRelease(project, releases.all);
       return;
-    }, []);
+    }, [releases.all]);
 
     return Scaffold(
       backgroundColor: c.bgApp,
@@ -227,4 +227,19 @@ class SandboxScreen extends HookConsumerWidget {
       ),
     );
   }
+}
+
+/// 终端默认使用的 SDK：优先项目钉定的版本，其次已安装列表的第一项。
+///
+/// 钉定版本正常都在 [cached] 里（钉定前会先安装），只有被手动删除时才回退，
+/// 保证终端始终有一个可用的 SDK。
+ReleaseDto? _defaultRelease(Project project, List<ReleaseDto> cached) {
+  final pinned = project.pinnedVersion?.nameWithAlias;
+  if (pinned != null) {
+    for (final release in cached) {
+      if (release.name == pinned) return release;
+    }
+  }
+
+  return cached.isEmpty ? null : cached.first;
 }
